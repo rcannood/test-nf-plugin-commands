@@ -1,33 +1,43 @@
-# test-nf-plugin-commands plugin
+# test-nf-plugin-commands
 
-## Building
+A minimal Nextflow plugin that implements [`PluginExecAware`][plugin-exec-aware] to expose a custom command via `nextflow plugin <id>:<cmd>`.
 
-To build the plugin:
+This repository is a reproduction case for a bug reported to [nextflow-io/nextflow][issue]: it is impossible to run `nextflow plugin <id>:<cmd>` against a locally-installed development version of a plugin (one that has never been published to the Nextflow Plugin Registry).
+
+[plugin-exec-aware]: https://github.com/nextflow-io/nextflow/blob/master/modules/nextflow/src/main/groovy/nextflow/cli/PluginExecAware.groovy
+[issue]: https://github.com/nextflow-io/nextflow/issues/TODO
+
+## Reproduction
+
 ```bash
-make assemble
+git clone https://github.com/rcannood/test-nf-plugin-commands
+cd test-nf-plugin-commands
+make assemble install
 ```
 
-## Testing with Nextflow
+Then try any of the following invocations:
 
-The plugin can be tested without a local Nextflow installation:
+```bash
+# Attempt 1: no version, no offline flag
+nextflow plugin test-nf-plugin-commands:hello
+# ERROR ~ Cannot find latest version of test-nf-plugin-commands plugin
 
-1. Build and install the plugin to your local Nextflow installation: `make install`
-2. Run a pipeline with the plugin: `nextflow run hello -plugins test-nf-plugin-commands@0.1.0`
+# Attempt 2: NXF_OFFLINE=true, no version
+NXF_OFFLINE=true nextflow plugin test-nf-plugin-commands:hello
+# ERROR ~ Cannot find version for test-nf-plugin-commands plugin -- plugin versions MUST be specified in offline mode
 
-## Publishing
+# Attempt 3: NXF_OFFLINE=true, version specified (plugin IS installed at ~/.nextflow/plugins/test-nf-plugin-commands-0.1.0/)
+NXF_OFFLINE=true nextflow plugin test-nf-plugin-commands@0.1.0:hello
+# Cannot find target plugin: test-nf-plugin-commands@0.1.0
+```
 
-Plugins can be published to a central plugin registry to make them accessible to the Nextflow community. 
+All three fail, even though `~/.nextflow/plugins/test-nf-plugin-commands-0.1.0/` exists after `make install`.
 
+Tested on Nextflow 25.10.4 and 26.04.0.
 
-Follow these steps to publish the plugin to the Nextflow Plugin Registry:
+## Commits
 
-1. Create a file named `$HOME/.gradle/gradle.properties`, where $HOME is your home directory. Add the following properties:
+- [`ed4913b`](../../commit/ed4913b) — initial plugin scaffold from `nf-plugin-template`
+- [`2a5dc0e`](../../commit/2a5dc0e) — implement `PluginExecAware` to expose plugin commands
 
-    * `npr.apiKey`: Your Nextflow Plugin Registry access token.
-
-2. Use the following command to package and create a release for your plugin on GitHub: `make release`.
-
-
-> [!NOTE]
-> The Nextflow Plugin registry is currently available as preview technology. Contact info@nextflow.io to learn how to get access to it.
-> 
+See the diff of the second commit to understand the only change required to add a plugin command.
