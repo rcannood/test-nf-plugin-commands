@@ -38,6 +38,4 @@ Tested on Nextflow 25.10.4 and 26.04.0.
 ## Commits
 
 - [`ed4913b`](../../commit/ed4913b) — initial plugin scaffold from `nf-plugin-template`
-- [`2a5dc0e`](../../commit/2a5dc0e) — implement `PluginExecAware` to expose plugin commands
-
-See the diff of the second commit to understand the only change required to add a plugin command.
+- [`2a5dc0e`](../../commit/2a5dc0e) — implement `PluginExecAware` ([diff](../../commit/2a5dc0e))
