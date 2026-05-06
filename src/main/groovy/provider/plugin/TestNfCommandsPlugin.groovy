@@ -17,6 +17,8 @@
 package provider.plugin
 
 import groovy.transform.CompileStatic
+import nextflow.cli.Launcher
+import nextflow.cli.PluginExecAware
 import nextflow.plugin.BasePlugin
 import org.pf4j.PluginWrapper
 
@@ -24,9 +26,15 @@ import org.pf4j.PluginWrapper
  * The plugin entry point
  */
 @CompileStatic
-class TestNfCommandsPlugin extends BasePlugin {
+class TestNfCommandsPlugin extends BasePlugin implements PluginExecAware {
 
     TestNfCommandsPlugin(PluginWrapper wrapper) {
         super(wrapper)
+    }
+
+    @Override
+    int exec(Launcher launcher, String pluginId, String cmd, List<String> args) {
+        println "Hello from test-nf-plugin-commands:${cmd}!"
+        return 0
     }
 }
